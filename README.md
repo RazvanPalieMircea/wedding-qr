@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wedding Drive Uploader
 
-## Getting Started
+Aplicatie Next.js simpla pentru invitati la nunta: selecteaza mai multe poze si video din Android sau iPhone si le incarca direct intr-un folder Google Drive.
 
-First, run the development server:
+## Ce face
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- pagina publica cu cod de acces al evenimentului
+- selectie multipla pentru `image/*` si `video/*`
+- upload server-side in Google Drive prin Service Account
+- validare simpla pentru tip de fisier, numar de fisiere si dimensiune
+
+## Configurare Google Drive
+
+1. Creeaza un proiect in Google Cloud.
+2. Activeaza Google Drive API.
+3. Creeaza un Service Account.
+4. Genereaza o cheie JSON pentru acel Service Account.
+5. In Google Drive, deschide folderul de nunta si da Share catre email-ul Service Account cu rol `Editor`.
+6. Copiaza `Folder ID` din URL-ul folderului.
+
+Exemplu URL:
+
+```text
+https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Folder ID este partea finala:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+1AbCdEfGhIjKlMnOpQrStUvWxYz
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variabile de mediu
 
-## Learn More
+Copiaza valorile din `env.sample.txt` intr-un fisier local `.env.local` si completeaza datele reale.
 
-To learn more about Next.js, take a look at the following resources:
+Variabile necesare:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `EVENT_ACCESS_CODE`
+- `GOOGLE_DRIVE_FOLDER_ID`
+- `GOOGLE_SERVICE_ACCOUNT_EMAIL`
+- `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Pentru cheia privata, pastreaza newline-urile sub forma `\n` in fisierul `.env.local`.
 
-## Deploy on Vercel
+## Rulare locala
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Aplicatia ruleaza implicit pe `http://localhost:3000`.
+
+## Deploy pe Vercel
+
+1. Creeaza un proiect nou in Vercel din acest folder.
+2. Adauga toate variabilele din `.env.local` in `Project Settings > Environment Variables`.
+3. Fa deploy.
+4. Testeaza upload-ul de pe Android si iPhone.
+
+## Limite MVP curente
+
+- maximum 30 fisiere per request
+- maximum 100 MB per fisier
+- fara progres individual per fisier
+- fara retry automat
